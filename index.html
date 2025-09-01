@@ -1,9 +1,43 @@
-<html>
-  <head>
-    <title>我的个人主页</title>
-  </head>
-  <body>
-    <h1>你好，欢迎来到我的GitHub主页！</h1>
-    <p>这是我第一个静态网站~</p>
-  </body>
-</html>
+---
+title: JeecgBoot前端操作
+date: 2023-09-25
+categories:
+  - 前端
+tags:
+  - jeecgBoot
+sticky: 0
+---
+
+### 前端打包路径更换方法
+
+1. `vue.config.js`
+    * 修改静态资源路径`publicPath: process.env.NODE_ENV === 'production' ? '/admin/' : '/'`
+2. `src/router/index.js`
+    * `mode: 'history'`整条替换为`mode: process.env.NODE_ENV === 'production' ? 'hash' : 'history'`
+
+### 修改打包路径之后富文本组件在线上无法显示问题
+
+::: warning 报错
+
+1. /tinymce/langs/zh_CN.js net::ERR_ABORTED 404
+2. /tinymce/skins/lightgray/skin.min.css net   ::ERR_ABORTED 404
+   :::
+
+#### 解决
+
+* 在`src/components/jeecg/JEditor.vue`文件中
+    * 将`init`方法中的`language_url`
+      修改为`process.env.NODE_ENV === 'production' ? '/web/tinymce/langs/zh_CN.js' : '/tinymce/langs/zh_CN.js' ,`
+    * `skin_url`修改为`process.env.NODE_ENV === 'production' ?'/web/tinymce/skins/lightgray':'/tinymce/skins/lightgray'`
+
+### 富文本编辑器从本地拖拽图片直接上传
+
+* 在`src/components/jeecg/JEditor.vue`文件中
+    * 先引入对应文件 `import 'tinymce/plugins/paste'`
+    * 在`props`中的 `plugins`和 `toolbar` 中添加 `paste`
+    * 在 `data`中的 `init`中添加 ` paste_data_images: true,`
+
+### 富文本编辑器可调试源码
+* 在`src/components/jeecg/JEditor.vue`文件中
+    * 先引入对应文件 `import 'tinymce/plugins/code'`
+    * 在`props`中的 `plugins`和 `toolbar` 中添加 `code` 
